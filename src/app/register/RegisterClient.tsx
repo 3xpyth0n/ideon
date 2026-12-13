@@ -1,5 +1,5 @@
 "use client";
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useId } from "react";
 import { useI18n } from "@providers/I18nProvider";
 import { LanguageSelect } from "@setup/components/LanguageSelect";
 import { Eye, EyeOff, Loader2 } from "lucide-react";
@@ -13,6 +13,7 @@ export function RegisterClient() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const token = searchParams.get("token");
+  const fieldId = useId();
 
   const [mounted, setMounted] = useState(false);
   const [email, setEmail] = useState("");
@@ -23,6 +24,8 @@ export function RegisterClient() {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [verificationCode, setVerificationCode] = useState("");
+  const [codeSentTo, setCodeSentTo] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [validToken, setValidToken] = useState(false);
   const [publicRegistration, setPublicRegistration] = useState(false);
@@ -92,13 +95,23 @@ export function RegisterClient() {
           username,
           displayName,
           password,
+          verificationCode: codeSentTo === email ? verificationCode : undefined,
         }),
       });
 
-      if (res.ok) {
+      const data = await res.json();
+
+      if (data.verificationRequired) {
+        setCodeSentTo(email);
+        setVerificationCode("");
+        toast.success(dict.auth.verificationCodeSent);
+      } else if (res.ok) {
         router.push("/login?registered=true");
+      } else if (data.error === "invalid_verification_code") {
+        toast.error(dict.auth.invalidVerificationCode);
+      } else if (data.error === "verification_email_failed") {
+        toast.error(dict.auth.verificationEmailFailed);
       } else {
-        const data = await res.json();
         toast.error(data.error || dict.common.error);
       }
     } catch {
@@ -180,8 +193,11 @@ export function RegisterClient() {
 
         <form onSubmit={onSubmit} className="auth-form">
           <div className="auth-field">
-            <label className="auth-label">{dict.auth.email}</label>
+            <label className="auth-label" htmlFor={`${fieldId}-email`}>
+              {dict.auth.email}
+            </label>
             <input
+              id={`${fieldId}-email`}
               className={`auth-input ${token ? "opacity-50" : ""}`}
               value={email}
               onChange={(e) => !token && setEmail(e.target.value)}
@@ -192,9 +208,30 @@ export function RegisterClient() {
             />
           </div>
 
+          {codeSentTo === email && (
+            <div className="auth-field">
+              <label className="auth-label" htmlFor={`${fieldId}-code`}>
+                {dict.auth.verificationCode}
+              </label>
+              <input
+                id={`${fieldId}-code`}
+                className="auth-input"
+                value={verificationCode}
+                onChange={(e) => setVerificationCode(e.target.value.trim())}
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                maxLength={6}
+                required
+              />
+            </div>
+          )}
+
           <div className="auth-field">
-            <label className="auth-label">{dict.auth.username}</label>
+            <label className="auth-label" htmlFor={`${fieldId}-username`}>
+              {dict.auth.username}
+            </label>
             <input
+              id={`${fieldId}-username`}
               className="auth-input"
               value={username}
               onChange={(e) => setUsername(e.target.value)}
@@ -204,8 +241,11 @@ export function RegisterClient() {
           </div>
 
           <div className="auth-field">
-            <label className="auth-label">{dict.account.displayName}</label>
+            <label className="auth-label" htmlFor={`${fieldId}-display-name`}>
+              {dict.account.displayName}
+            </label>
             <input
+              id={`${fieldId}-display-name`}
               className="auth-input"
               value={displayName}
               onChange={(e) => setDisplayName(e.target.value)}
@@ -215,9 +255,12 @@ export function RegisterClient() {
           </div>
 
           <div className="auth-field">
-            <label className="auth-label">{dict.auth.password}</label>
+            <label className="auth-label" htmlFor={`${fieldId}-password`}>
+              {dict.auth.password}
+            </label>
             <div className="auth-input-wrapper">
               <input
+                id={`${fieldId}-password`}
                 className="auth-input auth-input-password"
                 type={showPassword ? "text" : "password"}
                 value={password}
@@ -237,9 +280,15 @@ export function RegisterClient() {
           </div>
 
           <div className="auth-field">
-            <label className="auth-label">{dict.auth.confirmPassword}</label>
+            <label
+              className="auth-label"
+              htmlFor={`${fieldId}-confirm-password`}
+            >
+              {dict.auth.confirmPassword}
+            </label>
             <div className="auth-input-wrapper">
               <input
+                id={`${fieldId}-confirm-password`}
                 className="auth-input auth-input-password"
                 type={showConfirm ? "text" : "password"}
                 value={confirm}

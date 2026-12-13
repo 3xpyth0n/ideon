@@ -117,6 +117,24 @@
       "contributions": [
         "security"
       ]
+    },
+    {
+      "login": "BlueN0r",
+      "name": "BlueN0r",
+      "avatar_url": "https://avatars.githubusercontent.com/u/69739898?v=4",
+      "profile": "https://github.com/BlueN0r",
+      "contributions": [
+        "security"
+      ]
+    },
+    {
+      "login": "p-w",
+      "name": "Peter",
+      "avatar_url": "https://avatars.githubusercontent.com/u/1020226?v=4",
+      "profile": "https://pw.is",
+      "contributions": [
+        "security"
+      ]
     }
   ],
   "commitConvention": "angular"

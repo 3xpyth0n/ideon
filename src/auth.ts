@@ -562,6 +562,17 @@ export const { handlers, signIn, signOut, auth } = NextAuth(async () => {
               userEmail: user?.email,
             });
           }
+        } else {
+          // Re-read on every session check so demotions and deletions reach already issued tokens
+          const userId = token.id || token.sub;
+          if (!userId) return null;
+          const current = await db
+            .selectFrom("users")
+            .select("role")
+            .where("id", "=", userId as string)
+            .executeTakeFirst();
+          if (!current) return null;
+          token.role = current.role;
         }
         return token;
       },

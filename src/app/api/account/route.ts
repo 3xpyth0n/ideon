@@ -6,6 +6,11 @@ import { logSecurityEvent } from "@lib/audit";
 import { assertCredentialChangeAllowed } from "@lib/account-credentials";
 import { headers } from "next/headers";
 import { z } from "zod";
+import {
+  checkEmailVerification,
+  deleteEmailVerification,
+  requestEmailVerification,
+} from "@lib/auth/emailVerification";
 
 const updateAccountSchema = z.object({
   username: z
@@ -19,6 +24,7 @@ const updateAccountSchema = z.object({
   email: z.string().email().optional(),
   password: z.string().min(8).optional(),
   currentPassword: z.string().optional(),
+  verificationCode: z.string().optional(),
   vimMode: z.boolean().optional(),
 });
 
@@ -140,6 +146,8 @@ export const PATCH = authenticatedAction(
       throw err;
     }
 
+    let verificationId: string | null = null;
+
     if (emailChanged && normalizedEmail) {
       const emailOwner = await db
         .selectFrom("users")
@@ -151,6 +159,17 @@ export const PATCH = authenticatedAction(
       if (emailOwner) {
         throw { status: 400, message: "Email already in use" };
       }
+
+      const target = { email: normalizedEmail, userId: auth.id };
+      if (!body.verificationCode) {
+        await requestEmailVerification(db, target);
+        return { verificationRequired: true };
+      }
+      verificationId = await checkEmailVerification(
+        db,
+        target,
+        body.verificationCode,
+      );
 
       updateData.email = normalizedEmail;
     }
@@ -168,6 +187,10 @@ export const PATCH = authenticatedAction(
         .set(updateData)
         .where("id", "=", auth.id)
         .execute();
+
+      if (verificationId) {
+        await deleteEmailVerification(db, verificationId);
+      }
 
       const headersList = await headers();
       const ip = headersList.get("x-forwarded-for") || "127.0.0.1";

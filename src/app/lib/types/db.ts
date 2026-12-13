@@ -278,10 +278,12 @@ export interface sessionsTable {
 
 export interface emailVerificationsTable {
   id: string;
-  userId: string;
   email: string;
-  code: string;
+  userId: string | null;
+  codeHash: string;
+  attempts: Generated<number>;
   expiresAt: number;
+  createdAt: Generated<string>;
 }
 
 export interface passwordResetsTable {

@@ -9,6 +9,11 @@ import { hashToken } from "@lib/crypto";
 import { checkRateLimit } from "@lib/rate-limit";
 import { getClientIp } from "@lib/security-utils";
 import { v4 as uuidv4 } from "uuid";
+import {
+  checkEmailVerification,
+  deleteEmailVerification,
+  requestEmailVerification,
+} from "@lib/auth/emailVerification";
 
 const registerSchema = z.object({
   token: z.string().nullable().optional(),
@@ -16,6 +21,7 @@ const registerSchema = z.object({
   displayName: z.string().min(2).optional(),
   password: z.string().min(8),
   email: z.string().email().nullable().optional(),
+  verificationCode: z.string().optional(),
 });
 
 export const POST = authenticatedAction(
@@ -26,7 +32,7 @@ export const POST = authenticatedAction(
     const headersList = await headers();
     const ip = getClientIp(headersList);
 
-    const { token, username, password, email } = body;
+    const { token, username, password, email, verificationCode } = body;
 
     const db = getDb();
 
@@ -87,6 +93,21 @@ export const POST = authenticatedAction(
       throw { status: 400, message: "Email already registered" };
     }
 
+    // An invitation fixes the address, public registration has to prove it owns it
+    let verificationId: string | null = null;
+    if (!token) {
+      const target = { email: userEmail!, userId: null };
+      if (!verificationCode) {
+        await requestEmailVerification(db, target);
+        return { verificationRequired: true };
+      }
+      verificationId = await checkEmailVerification(
+        db,
+        target,
+        verificationCode,
+      );
+    }
+
     // 3. Hash password and create user
     const passwordHash = await argon2.hash(password);
     const userId = uuidv4();
@@ -107,6 +128,10 @@ export const POST = authenticatedAction(
           color: stringToColor(username),
         })
         .execute();
+
+      if (verificationId) {
+        await deleteEmailVerification(trx, verificationId);
+      }
 
       // 4. Mark invitation as accepted if it exists
       if (invitationId) {

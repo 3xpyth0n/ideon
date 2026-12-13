@@ -32,6 +32,8 @@ export default function AccountPage() {
   const [confirmPassword, setConfirmPassword] = useState("");
   const [currentPassword, setCurrentPassword] = useState("");
   const [profileCurrentPassword, setProfileCurrentPassword] = useState("");
+  const [verificationCode, setVerificationCode] = useState("");
+  const [codeSentTo, setCodeSentTo] = useState<string | null>(null);
   const [isLangOpen, setIsLangOpen] = useState(false);
   const [isAboutOpen, setIsAboutOpen] = useState(false);
   const [vimMode, setVimMode] = useState(false);
@@ -254,6 +256,7 @@ export default function AccountPage() {
           displayName,
           email,
           currentPassword: emailChanged ? profileCurrentPassword : undefined,
+          verificationCode: codeSentTo === email ? verificationCode : undefined,
         }),
       });
 
@@ -261,12 +264,27 @@ export default function AccountPage() {
         throw new Error(dict.account.currentPasswordIncorrect);
       }
 
+      const data = await res.json();
+
       if (!res.ok) {
-        const data = await res.json();
+        if (data.error === "invalid_verification_code") {
+          throw new Error(dict.auth.invalidVerificationCode);
+        }
+        if (data.error === "verification_email_failed") {
+          throw new Error(dict.auth.verificationEmailFailed);
+        }
         throw new Error(data.error || dict.common.error);
       }
 
+      if (data.verificationRequired) {
+        setCodeSentTo(email);
+        setVerificationCode("");
+        toast(dict.auth.verificationCodeSent);
+        return;
+      }
+
       toast(dict.common.success);
+      setCodeSentTo(null);
       setProfileCurrentPassword("");
       await refreshUser();
       window.dispatchEvent(new CustomEvent("user-data-updated"));
@@ -545,6 +563,24 @@ export default function AccountPage() {
                           setProfileCurrentPassword(e.target.value)
                         }
                         autoComplete="current-password"
+                        required
+                      />
+                    </div>
+                  )}
+                  {emailChanged && codeSentTo === email && (
+                    <div className="flex flex-col gap-2">
+                      <label className="zen-label ml-0">
+                        {dict.auth.verificationCode}
+                      </label>
+                      <input
+                        className="zen-input text-sm"
+                        value={verificationCode}
+                        onChange={(e) =>
+                          setVerificationCode(e.target.value.trim())
+                        }
+                        inputMode="numeric"
+                        autoComplete="one-time-code"
+                        maxLength={6}
                         required
                       />
                     </div>

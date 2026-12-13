@@ -143,6 +143,8 @@ Thanks go to these wonderful people:
       <td align="center" valign="top" width="14.28%"><a href="https://github.com/KoseceMehmet"><img src="https://avatars.githubusercontent.com/u/101359750?v=4&size=100" width="100px" height="100px" alt="Mehmet"/><br /><sub><b>Mehmet</b></sub></a><br /><a href="#security-KoseceMehmet" title="Security">🛡️</a></td>
       <td align="center" valign="top" width="14.28%"><a href="https://github.com/N3st1c"><img src="https://avatars.githubusercontent.com/u/128566394?v=4&size=100" width="100px" height="100px" alt="N3st1c"/><br /><sub><b>N3st1c</b></sub></a><br /><a href="#security-N3st1c" title="Security">🛡️</a></td>
       <td align="center" valign="top" width="14.28%"><a href="https://github.com/lml20000827"><img src="https://avatars.githubusercontent.com/u/50837611?v=4&size=100" width="100px" height="100px" alt="lml20000827"/><br /><sub><b>lml20000827</b></sub></a><br /><a href="#security-lml20000827" title="Security">🛡️</a></td>
+      <td align="center" valign="top" width="14.28%"><a href="https://github.com/BlueN0r"><img src="https://avatars.githubusercontent.com/u/69739898?v=4&size=100" width="100px" height="100px" alt="BlueN0r"/><br /><sub><b>BlueN0r</b></sub></a><br /><a href="#security-BlueN0r" title="Security">🛡️</a></td>
+      <td align="center" valign="top" width="14.28%"><a href="https://pw.is"><img src="https://avatars.githubusercontent.com/u/1020226?v=4&size=100" width="100px" height="100px" alt="Peter"/><br /><sub><b>Peter</b></sub></a><br /><a href="#security-p-w" title="Security">🛡️</a></td>
     </tr>
   </tbody>
 </table>

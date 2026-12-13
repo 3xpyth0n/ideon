@@ -10,6 +10,7 @@ and uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ### Security
 
 - Fixed administrators keeping admin access after being demoted or deleted: the role is now read from the database on every session check, so the change applies to sessions that are already open, and a deleted account is signed out (GHSA-8fq8-v7fw-x6r2).
+- Fixed an account hijack through SSO or magic link: anyone could put somebody else's address on their own account. Changing an email address and public registration now require a code sent to that address, so both need a working SMTP configuration. Addresses saved before this update are not verified (GHSA-phx4-rpcx-f5xp).
 
 ## [1.2.1] - 2026-11-26
 

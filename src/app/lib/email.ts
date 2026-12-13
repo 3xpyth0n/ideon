@@ -3,6 +3,7 @@ import { render } from "@react-email/components";
 import { logger } from "./logger";
 import InviteEmail from "@emails/InviteEmail";
 import ResetPasswordEmail from "@emails/ResetPasswordEmail";
+import VerificationCodeEmail from "@emails/VerificationCodeEmail";
 
 export async function getInvitationEmailTemplate(inviteUrl: string) {
   const emailHtml = await render(InviteEmail({ inviteLink: inviteUrl }));
@@ -70,6 +71,15 @@ export async function sendPasswordResetEmail(email: string, resetLink: string) {
   return sendEmail({
     to: email,
     subject: "Reset your Ideon password",
+    html: emailHtml,
+  });
+}
+
+export async function sendVerificationCodeEmail(email: string, code: string) {
+  const emailHtml = await render(VerificationCodeEmail({ code }));
+  return sendEmail({
+    to: email,
+    subject: "Your Ideon verification code",
     html: emailHtml,
   });
 }

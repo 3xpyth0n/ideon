@@ -24,6 +24,8 @@ export function RegisterClient() {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [verificationCode, setVerificationCode] = useState("");
+  const [codeSentTo, setCodeSentTo] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [validToken, setValidToken] = useState(false);
   const [publicRegistration, setPublicRegistration] = useState(false);
@@ -93,13 +95,23 @@ export function RegisterClient() {
           username,
           displayName,
           password,
+          verificationCode: codeSentTo === email ? verificationCode : undefined,
         }),
       });
 
-      if (res.ok) {
+      const data = await res.json();
+
+      if (data.verificationRequired) {
+        setCodeSentTo(email);
+        setVerificationCode("");
+        toast.success(dict.auth.verificationCodeSent);
+      } else if (res.ok) {
         router.push("/login?registered=true");
+      } else if (data.error === "invalid_verification_code") {
+        toast.error(dict.auth.invalidVerificationCode);
+      } else if (data.error === "verification_email_failed") {
+        toast.error(dict.auth.verificationEmailFailed);
       } else {
-        const data = await res.json();
         toast.error(data.error || dict.common.error);
       }
     } catch {
@@ -195,6 +207,24 @@ export function RegisterClient() {
               type="email"
             />
           </div>
+
+          {codeSentTo === email && (
+            <div className="auth-field">
+              <label className="auth-label" htmlFor={`${fieldId}-code`}>
+                {dict.auth.verificationCode}
+              </label>
+              <input
+                id={`${fieldId}-code`}
+                className="auth-input"
+                value={verificationCode}
+                onChange={(e) => setVerificationCode(e.target.value.trim())}
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                maxLength={6}
+                required
+              />
+            </div>
+          )}
 
           <div className="auth-field">
             <label className="auth-label" htmlFor={`${fieldId}-username`}>

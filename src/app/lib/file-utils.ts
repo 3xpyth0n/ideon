@@ -10,8 +10,10 @@ import path from "path";
 export function sanitizeFileName(fileName: string): string {
   const baseName = path.basename(fileName);
 
-  // Remove any remaining non-safe characters
-  const safeName = baseName.replace(/[^a-zA-Z0-9.\-_ ]/g, "_");
+  // Remove any remaining non-safe characters. Letters, marks and digits of any
+  // script are kept: an ASCII-only class turned "تقرير.pdf" and "合同.pdf" into
+  // "_____.pdf" / "__.pdf", so different uploads overwrote each other.
+  const safeName = baseName.replace(/[^\p{L}\p{M}\p{N}.\-_ ]/gu, "_");
 
   // Prevent hidden files (starting with dot)
   if (safeName.startsWith(".")) {
@@ -24,4 +26,14 @@ export function sanitizeFileName(fileName: string): string {
   }
 
   return safeName;
+}
+
+/**
+ * Builds an inline Content-Disposition value for a sanitized file name.
+ * Header values must be ByteStrings, so a name outside Latin-1 goes in the
+ * RFC 5987 `filename*` parameter with an ASCII fallback in `filename`.
+ */
+export function inlineContentDisposition(fileName: string): string {
+  const fallback = fileName.replace(/[^\x20-\x7e]/g, "_");
+  return `inline; filename="${fallback}"; filename*=UTF-8''${encodeURIComponent(fileName)}`;
 }

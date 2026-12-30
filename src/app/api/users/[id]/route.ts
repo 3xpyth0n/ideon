@@ -1,6 +1,7 @@
 import { getDb } from "@lib/db";
 import { authenticatedAction } from "@lib/server-utils";
 import { logSecurityEvent } from "@lib/audit";
+import { revokeAllRealtimeAccess } from "@lib/realtime-access";
 import { headers } from "next/headers";
 import { z } from "zod";
 
@@ -102,6 +103,8 @@ export const DELETE = authenticatedAction(
     }
 
     await db.deleteFrom("users").where("id", "=", id).execute();
+
+    revokeAllRealtimeAccess(id);
 
     const headersList = await headers();
     const ip = headersList.get("x-forwarded-for") || "127.0.0.1";

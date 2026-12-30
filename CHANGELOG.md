@@ -10,6 +10,7 @@ and uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ### Security
 
 - Fixed a cross-site scripting flaw in the image proxy: a remote server could have its response displayed as a page of the Ideon instance, so a signed-in user who opened a crafted link ran the attacker's script, which could reach the server shell when that user was an administrator. The proxy now only serves PNG, JPEG, GIF, WebP and AVIF images (GHSA-3v9x-7c9f-w6rr).
+- Fixed deleted accounts keeping real-time access to their projects: a session opened before the deletion could still read and edit the canvas. Deleting an account now closes its open connections and shell sessions and refuses new ones, and removing someone from a shared folder applies to connections that are already open (GHSA-vwrp-w8x2-xq34, GHSA-h747-793x-w85q).
 
 ## [1.2.2] - 2026-12-13
 

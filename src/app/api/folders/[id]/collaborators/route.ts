@@ -1,5 +1,6 @@
 import { getDb } from "@lib/db";
 import { authenticatedAction } from "@lib/server-utils";
+import { refreshAllRealtimeAccess } from "@lib/realtime-access";
 import { z } from "zod";
 import { sql } from "kysely";
 
@@ -132,6 +133,8 @@ export const DELETE = authenticatedAction(
       .where("folderId", "=", id)
       .where("userId", "=", targetUserId)
       .execute();
+
+    refreshAllRealtimeAccess(targetUserId);
 
     return { success: true };
   },

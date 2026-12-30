@@ -45,6 +45,17 @@ const state = globalWithDb._dbState!;
 
 // AsyncLocalStorage to share transaction context for RLS
 const dbStore = new AsyncLocalStorage<Kysely<database>>();
+const afterCommitStore = new AsyncLocalStorage<Array<() => void>>();
+
+// Side effects visible to other connections must wait until the change is committed
+export function afterCommit(callback: () => void) {
+  const pending = afterCommitStore.getStore();
+  if (pending) {
+    pending.push(callback);
+  } else {
+    callback();
+  }
+}
 
 function getStorageDir() {
   const storageDir = path.resolve(process.cwd(), "storage");
@@ -233,14 +244,19 @@ export async function withAuthenticatedSession<T>(
   }
 
   // For Postgres, we start a transaction and set the session variable
-  return db.transaction().execute(async (tx) => {
+  const pending: Array<() => void> = [];
+  const result = await db.transaction().execute(async (tx) => {
     // Set the session variable for RLS
     await sql`SELECT set_config('app.current_user_id', ${userId}, true)`.execute(
       tx,
     );
     // Use AsyncLocalStorage to share the transaction context with getDb() calls
-    return dbStore.run(tx, () => callback(tx));
+    return dbStore.run(tx, () =>
+      afterCommitStore.run(pending, () => callback(tx)),
+    );
   });
+  for (const run of pending) run();
+  return result;
 }
 
 export async function withShareTokenSession<T>(

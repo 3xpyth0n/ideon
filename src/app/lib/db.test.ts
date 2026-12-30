@@ -1,5 +1,43 @@
-import { describe, it, expect } from "vitest";
-import { getDb } from "./db";
+import fs from "fs";
+import os from "os";
+import path from "path";
+import { afterEach, describe, it, expect, vi } from "vitest";
+import { getDb, getPostgresConfig } from "./db";
+
+describe("getPostgresConfig", () => {
+  afterEach(() => vi.unstubAllEnvs());
+
+  it("does not use TLS by default", () => {
+    vi.stubEnv("DB_SSL", "");
+    expect(getPostgresConfig().ssl).toBeUndefined();
+  });
+
+  it("verifies the server certificate when TLS is enabled", () => {
+    vi.stubEnv("DB_SSL", "true");
+    expect(getPostgresConfig().ssl).toEqual({ rejectUnauthorized: true });
+  });
+
+  it("trusts the configured CA certificate", () => {
+    const caPath = path.join(os.tmpdir(), `ideon-ca-${process.pid}.pem`);
+    fs.writeFileSync(caPath, "test-ca");
+    vi.stubEnv("DB_SSL", "true");
+    vi.stubEnv("DB_SSL_CA", caPath);
+    try {
+      expect(getPostgresConfig().ssl).toEqual({
+        rejectUnauthorized: true,
+        ca: "test-ca",
+      });
+    } finally {
+      fs.rmSync(caPath);
+    }
+  });
+
+  it("only skips verification when explicitly asked to", () => {
+    vi.stubEnv("DB_SSL", "true");
+    vi.stubEnv("DB_SSL_REJECT_UNAUTHORIZED", "false");
+    expect(getPostgresConfig().ssl).toEqual({ rejectUnauthorized: false });
+  });
+});
 
 describe("database integration", () => {
   it("should be able to query the users table in-memory", async () => {

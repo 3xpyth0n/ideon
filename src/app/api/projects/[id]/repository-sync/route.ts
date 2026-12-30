@@ -105,10 +105,12 @@ export const PATCH = projectAction<unknown, z.infer<typeof configBodySchema>>(
         repositoryUsername: settings.repositoryUsername,
         branch: settings.branch,
         repositoryPath: settings.repositoryPath,
-        lastSyncedCommit: unchanged ? current?.lastSyncedCommit ?? null : null,
-        baseManifest: unchanged ? current?.baseManifest ?? null : null,
-        blockIdMap: unchanged ? current?.blockIdMap ?? "{}" : "{}",
-        linkIdMap: unchanged ? current?.linkIdMap ?? "{}" : "{}",
+        lastSyncedCommit: unchanged
+          ? (current?.lastSyncedCommit ?? null)
+          : null,
+        baseManifest: unchanged ? (current?.baseManifest ?? null) : null,
+        blockIdMap: unchanged ? (current?.blockIdMap ?? "{}") : "{}",
+        linkIdMap: unchanged ? (current?.linkIdMap ?? "{}") : "{}",
         updatedAt: now,
       })
       .onConflict((conflict) =>
@@ -118,11 +120,11 @@ export const PATCH = projectAction<unknown, z.infer<typeof configBodySchema>>(
           branch: settings.branch,
           repositoryPath: settings.repositoryPath,
           lastSyncedCommit: unchanged
-            ? current?.lastSyncedCommit ?? null
+            ? (current?.lastSyncedCommit ?? null)
             : null,
-          baseManifest: unchanged ? current?.baseManifest ?? null : null,
-          blockIdMap: unchanged ? current?.blockIdMap ?? "{}" : "{}",
-          linkIdMap: unchanged ? current?.linkIdMap ?? "{}" : "{}",
+          baseManifest: unchanged ? (current?.baseManifest ?? null) : null,
+          blockIdMap: unchanged ? (current?.blockIdMap ?? "{}") : "{}",
+          linkIdMap: unchanged ? (current?.linkIdMap ?? "{}") : "{}",
           updatedAt: now,
         }),
       )
@@ -134,7 +136,7 @@ export const PATCH = projectAction<unknown, z.infer<typeof configBodySchema>>(
       repositoryUsername: settings.repositoryUsername,
       branch: settings.branch,
       repositoryPath: settings.repositoryPath,
-      lastSyncedCommit: unchanged ? current?.lastSyncedCommit ?? null : null,
+      lastSyncedCommit: unchanged ? (current?.lastSyncedCommit ?? null) : null,
     };
   },
   { schema: configBodySchema, minRole: "owner" },

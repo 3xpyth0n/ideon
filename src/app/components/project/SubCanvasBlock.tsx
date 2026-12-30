@@ -54,14 +54,14 @@ const SubCanvasBlock = memo(({ id, data, selected }: SubCanvasBlockProps) => {
   ) as SubCanvasBlockMetadata | null;
   const thumbnailDataUrl =
     theme === "dark"
-      ? subCanvasMeta?.thumbnailDarkDataUrl ??
+      ? (subCanvasMeta?.thumbnailDarkDataUrl ??
         subCanvasMeta?.thumbnailDataUrl ??
         subCanvasMeta?.thumbnailLightDataUrl ??
-        null
-      : subCanvasMeta?.thumbnailLightDataUrl ??
+        null)
+      : (subCanvasMeta?.thumbnailLightDataUrl ??
         subCanvasMeta?.thumbnailDataUrl ??
         subCanvasMeta?.thumbnailDarkDataUrl ??
-        null;
+        null);
 
   const currentUser = data.currentUser;
   const projectOwnerId = data.projectOwnerId;

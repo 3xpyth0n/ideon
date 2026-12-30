@@ -138,7 +138,9 @@ function cleanBlockData(
   if ("content" in data) delete data.content;
   if ("metadata" in data) {
     data.metadata = remapMetadataBlockIds(
-      typeof data.blockType === "string" ? data.blockType : node.type ?? "text",
+      typeof data.blockType === "string"
+        ? data.blockType
+        : (node.type ?? "text"),
       data.metadata,
       localToExternal,
     );
@@ -224,12 +226,12 @@ export function serializeRepositorySyncProject(
           canvasId:
             snapshot.canvasId === "root"
               ? "root"
-              : blockIds.localToExternal.get(snapshot.canvasId) ??
-                snapshot.canvasId,
+              : (blockIds.localToExternal.get(snapshot.canvasId) ??
+                snapshot.canvasId),
           blockType,
           parentBlockId: row?.parentBlockId
-            ? blockIds.localToExternal.get(row.parentBlockId) ??
-              row.parentBlockId
+            ? (blockIds.localToExternal.get(row.parentBlockId) ??
+              row.parentBlockId)
             : null,
           position: {
             x: node.position?.x ?? row?.positionX ?? 0,
@@ -275,7 +277,7 @@ export function serializeRepositorySyncProject(
           label:
             typeof edge.data?.label === "string"
               ? edge.data.label
-              : row?.label ?? null,
+              : (row?.label ?? null),
           data: edge.data ?? parseRecord(row?.data),
           sourceX: row?.sourceX ?? null,
           sourceY: row?.sourceY ?? null,
@@ -289,8 +291,8 @@ export function serializeRepositorySyncProject(
           canvasId:
             snapshot.canvasId === "root"
               ? "root"
-              : blockIds.localToExternal.get(snapshot.canvasId) ??
-                snapshot.canvasId,
+              : (blockIds.localToExternal.get(snapshot.canvasId) ??
+                snapshot.canvasId),
           source,
           target,
           dataPath,
@@ -315,7 +317,7 @@ export function serializeRepositorySyncProject(
             metadata: remapMetadataBlockIds(
               typeof node.data.blockType === "string"
                 ? node.data.blockType
-                : node.type ?? "text",
+                : (node.type ?? "text"),
               node.data.metadata,
               blockIds.localToExternal,
             ),

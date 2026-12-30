@@ -94,7 +94,9 @@ function getKanbanBlock(
   let metadata: KanbanMetadata;
   try {
     const parsed =
-      typeof rawMeta === "string" ? JSON.parse(rawMeta || "{}") : rawMeta ?? {};
+      typeof rawMeta === "string"
+        ? JSON.parse(rawMeta || "{}")
+        : (rawMeta ?? {});
     metadata = {
       ...parsed,
       columns: Array.isArray(parsed.columns) ? parsed.columns : [],

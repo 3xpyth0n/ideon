@@ -113,7 +113,9 @@ export function registerBlockTools(
         const yContents = ydoc.getMap<Y.Text>("contents");
         const result = blocks.slice(0, MAX_LIST_BLOCKS).map((block) => {
           const yText = yContents.get(block.id);
-          const content = yText ? yText.toString() : block.data?.content ?? "";
+          const content = yText
+            ? yText.toString()
+            : (block.data?.content ?? "");
           return {
             id: block.id,
             type: block.type,
@@ -164,7 +166,7 @@ export function registerBlockTools(
 
         const yContents = ydoc.getMap<Y.Text>("contents");
         const yText = yContents.get(blockId);
-        const content = yText ? yText.toString() : block.data?.content ?? "";
+        const content = yText ? yText.toString() : (block.data?.content ?? "");
 
         const result = {
           id: block.id,
@@ -417,8 +419,7 @@ export function registerBlockTools(
         ydoc.transact(() => {
           // Build updated block entry
           const existing = yBlocks.get(blockId) as
-            | Record<string, unknown>
-            | undefined;
+            Record<string, unknown> | undefined;
           if (!existing) return;
 
           const updatedData = {

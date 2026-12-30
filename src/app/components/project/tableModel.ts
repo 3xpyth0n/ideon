@@ -10,12 +10,7 @@ import { v4 as uuidv4 } from "uuid";
 
 /** Cell value types supported by the database block. */
 export type CellType =
-  | "text"
-  | "number"
-  | "enum"
-  | "url"
-  | "relation"
-  | "checkbox";
+  "text" | "number" | "enum" | "url" | "relation" | "checkbox";
 
 export interface TableColumnOption {
   id: string;

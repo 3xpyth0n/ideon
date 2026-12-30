@@ -499,8 +499,7 @@ const NoteBlock = memo(({ data, selected, id }: NoteBlockProps) => {
     // Use a simple module-level cache to avoid fetching per block
     const cacheKey = `__collab_${data.initialProjectId}`;
     const cached = (window as unknown as Record<string, unknown>)[cacheKey] as
-      | import("./comments/MentionTextarea").MentionUser[]
-      | undefined;
+      import("./comments/MentionTextarea").MentionUser[] | undefined;
     if (cached) {
       setCollaborators(cached);
       return;

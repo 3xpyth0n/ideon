@@ -10,12 +10,7 @@ import { Button } from "@components/ui/Button";
 import { captureCanvasViewport } from "./canvasExport";
 
 type FlowState =
-  | "idle"
-  | "sealing"
-  | "capturing"
-  | "generating"
-  | "done"
-  | "error";
+  "idle" | "sealing" | "capturing" | "generating" | "done" | "error";
 
 function filenameFromDisposition(
   disposition: string | null,

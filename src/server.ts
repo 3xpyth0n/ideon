@@ -27,6 +27,7 @@ import * as pty from "node-pty";
 import { canUseShell } from "./app/lib/shell-access";
 
 import {
+  closeUserConnections,
   setupWSConnection,
   docs,
   setPersistence,
@@ -37,6 +38,8 @@ import { LeveldbPersistence } from "y-leveldb";
 declare global {
   var kickUser: (projectId: string, userId: string) => void;
   var refreshUserAccess: (projectId: string, userId: string) => void;
+  var revokeUserEverywhere: (userId: string) => void;
+  var refreshUserEverywhere: (userId: string) => void;
   var updateProjectRequests: (projectId: string) => Promise<void>;
   var notifyAccessGranted: (projectId: string, userId: string) => Promise<void>;
   var rescheduleCronBlocks: () => Promise<void>;
@@ -151,6 +154,23 @@ function killShellSession(blockId: string) {
   }
   shellSessions.delete(blockId);
 }
+
+// Refuses connections whose access check started before the account was deleted
+const revokedUserIds = new Set<string>();
+
+global.revokeUserEverywhere = (userId: string) => {
+  revokedUserIds.add(userId);
+  closeUserConnections(userId, 4003, "Access Revoked");
+  for (const [blockId, session] of shellSessions) {
+    if (session.userId !== userId) continue;
+    killShellSession(blockId);
+    session.ws.close(4003, "Access Revoked");
+  }
+};
+
+global.refreshUserEverywhere = (userId: string) => {
+  closeUserConnections(userId, 4005, "Role Changed");
+};
 
 async function validateShellAccess(
   userId: string,
@@ -278,7 +298,7 @@ function handleShellConnection(
 
       // Verify permission
       const hasAccess = await validateShellAccess(userId, projectId);
-      if (!hasAccess) {
+      if (!hasAccess || revokedUserIds.has(userId)) {
         ws.send(
           JSON.stringify({
             type: "shell:error",
@@ -502,8 +522,7 @@ function buildCleanDocFromCorrupted(corruptedDoc: Y.Doc): Y.Doc {
     const fresh = new Y.Text();
     const useFallback = () => {
       const blockEntry = srcBlocks.get(key) as
-        | { data?: { content?: string } }
-        | undefined;
+        { data?: { content?: string } } | undefined;
       const safe = clampBlockContent(
         blockEntry?.data?.content ?? "",
         MAX_BLOCK_CONTENT_LENGTH,
@@ -1055,7 +1074,7 @@ initDb()
         // Attach user role for this project so WS handlers can enforce permissions
         try {
           const role = await getUserProjectRole(userId, `project-${projectId}`);
-          if (!role) {
+          if (!role || revokedUserIds.has(userId)) {
             socket.write("HTTP/1.1 403 Forbidden\r\n\r\n");
             socket.destroy();
             return;
@@ -1088,7 +1107,7 @@ initDb()
 
         try {
           const role = await getUserProjectRole(userId, docName);
-          if (!role) {
+          if (!role || revokedUserIds.has(userId)) {
             socket.write("HTTP/1.1 403 Forbidden\r\n\r\n");
             socket.destroy();
             return;

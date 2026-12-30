@@ -223,7 +223,7 @@ function serializeCanvas(
     data: {
       ...node.data,
       content: overrides
-        ? (node.data?.content as string | undefined) ?? ""
+        ? ((node.data?.content as string | undefined) ?? "")
         : readNodeContent(contents, node),
     },
   }));

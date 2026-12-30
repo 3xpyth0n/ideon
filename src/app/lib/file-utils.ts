@@ -10,8 +10,8 @@ import path from "path";
 export function sanitizeFileName(fileName: string): string {
   const baseName = path.basename(fileName);
 
-  // Remove any remaining non-safe characters
-  const safeName = baseName.replace(/[^a-zA-Z0-9.\-_ ]/g, "_");
+  // Keep letters, marks and digits of any script so that names in different alphabets stay distinct
+  const safeName = baseName.replace(/[^\p{L}\p{M}\p{N}.\-_ ]/gu, "_");
 
   // Prevent hidden files (starting with dot)
   if (safeName.startsWith(".")) {
@@ -24,4 +24,12 @@ export function sanitizeFileName(fileName: string): string {
   }
 
   return safeName;
+}
+
+// Header values are limited to Latin-1, so the full name goes in the RFC 5987 filename* parameter
+export function inlineContentDisposition(fileName: string): string {
+  const fallback = fileName.replace(/[^\x20-\x7e]/g, "_");
+  return `inline; filename="${fallback}"; filename*=UTF-8''${encodeURIComponent(
+    fileName,
+  )}`;
 }

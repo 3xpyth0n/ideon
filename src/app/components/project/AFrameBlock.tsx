@@ -1317,7 +1317,7 @@ const AFrameBlock = memo((props: AFrameBlockProps) => {
                             value={
                               isError
                                 ? dict.common.error
-                                : asset.label ?? asset.type
+                                : (asset.label ?? asset.type)
                             }
                             color={isError ? "#ff4444" : "#fff"}
                             align="center"

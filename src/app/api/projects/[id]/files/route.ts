@@ -4,7 +4,7 @@ import { writeFile, readFile, unlink, mkdir } from "fs/promises";
 import { join } from "path";
 import { NextResponse } from "next/server";
 import { existsSync } from "fs";
-import { sanitizeFileName } from "@lib/file-utils";
+import { inlineContentDisposition, sanitizeFileName } from "@lib/file-utils";
 
 export const POST = projectAction(
   async (req, { project }) => {
@@ -106,7 +106,7 @@ export const GET = projectAction(async (req, { project }) => {
 
   return new NextResponse(fileBuffer, {
     headers: {
-      "Content-Disposition": `inline; filename="${fileName}"`,
+      "Content-Disposition": inlineContentDisposition(fileName),
       "Content-Type": contentType,
     },
   });

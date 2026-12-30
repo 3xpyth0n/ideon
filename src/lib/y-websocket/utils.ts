@@ -568,6 +568,20 @@ const send = (doc: WSSharedDoc, conn: WebSocket, m: Uint8Array) => {
   }
 };
 
+export function closeUserConnections(
+  userId: string,
+  code: number,
+  reason: string,
+) {
+  for (const doc of docs.values()) {
+    for (const conn of doc.conns.keys()) {
+      if ((conn as WebSocket & { userId?: string }).userId === userId) {
+        conn.close(code, reason);
+      }
+    }
+  }
+}
+
 const pingTimeout = 30000;
 
 export const setupWSConnection = (
@@ -607,6 +621,8 @@ export const setupWSConnection = (
   }
 
   conn.on("message", (message: RawData) => {
+    // A client can keep sending until it answers the close frame
+    if (conn.readyState !== wsReadyStateOpen) return;
     const rawFrame = asUint8Array(message);
     const completeMessages = readChunkedMessages(conn, rawFrame);
     for (const completeMessage of completeMessages) {

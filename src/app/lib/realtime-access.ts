@@ -1,6 +1,10 @@
+import { afterCommit } from "./db";
+
 type RealtimeAccessGlobals = {
   kickUser?: (projectId: string, userId: string) => void;
   refreshUserAccess?: (projectId: string, userId: string) => void;
+  revokeUserEverywhere?: (userId: string) => void;
+  refreshUserEverywhere?: (userId: string) => void;
 };
 
 function realtimeGlobals(): RealtimeAccessGlobals {
@@ -8,9 +12,17 @@ function realtimeGlobals(): RealtimeAccessGlobals {
 }
 
 export function revokeRealtimeAccess(projectId: string, userId: string) {
-  realtimeGlobals().kickUser?.(projectId, userId);
+  afterCommit(() => realtimeGlobals().kickUser?.(projectId, userId));
 }
 
 export function refreshRealtimeAccess(projectId: string, userId: string) {
-  realtimeGlobals().refreshUserAccess?.(projectId, userId);
+  afterCommit(() => realtimeGlobals().refreshUserAccess?.(projectId, userId));
+}
+
+export function revokeAllRealtimeAccess(userId: string) {
+  afterCommit(() => realtimeGlobals().revokeUserEverywhere?.(userId));
+}
+
+export function refreshAllRealtimeAccess(userId: string) {
+  afterCommit(() => realtimeGlobals().refreshUserEverywhere?.(userId));
 }

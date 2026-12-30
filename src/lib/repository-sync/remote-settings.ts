@@ -63,10 +63,7 @@ export type RepositoryRemoteSettings = z.infer<
 export class RepositoryRemoteSettingsError extends Error {
   constructor(
     readonly code:
-      | "invalid_url"
-      | "unsafe_host"
-      | "invalid_branch"
-      | "invalid_path",
+      "invalid_url" | "unsafe_host" | "invalid_branch" | "invalid_path",
   ) {
     super(code);
     this.name = "RepositoryRemoteSettingsError";

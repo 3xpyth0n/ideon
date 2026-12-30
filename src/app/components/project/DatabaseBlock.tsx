@@ -843,14 +843,13 @@ function DatabaseBlock({ id, data, selected }: DatabaseBlockProps) {
 
       const next = {
         columns,
-        rows: rows.map(
-          (r): TableRow =>
-            r.id === rowId
-              ? {
-                  ...r,
-                  cells: { ...r.cells, [colId]: parsedValue as TableCellValue },
-                }
-              : r,
+        rows: rows.map((r): TableRow =>
+          r.id === rowId
+            ? {
+                ...r,
+                cells: { ...r.cells, [colId]: parsedValue as TableCellValue },
+              }
+            : r,
         ),
         sortColumnId,
         sortDirection,

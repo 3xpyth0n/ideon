@@ -45,6 +45,17 @@ const state = globalWithDb._dbState!;
 
 // AsyncLocalStorage to share transaction context for RLS
 const dbStore = new AsyncLocalStorage<Kysely<database>>();
+const afterCommitStore = new AsyncLocalStorage<Array<() => void>>();
+
+// Side effects visible to other connections must wait until the change is committed
+export function afterCommit(callback: () => void) {
+  const pending = afterCommitStore.getStore();
+  if (pending) {
+    pending.push(callback);
+  } else {
+    callback();
+  }
+}
 
 function getStorageDir() {
   const storageDir = path.resolve(process.cwd(), "storage");
@@ -52,8 +63,17 @@ function getStorageDir() {
   return storageDir;
 }
 
+function getPostgresSsl() {
+  const { DB_SSL, DB_SSL_CA, DB_SSL_REJECT_UNAUTHORIZED } = process.env;
+  if (DB_SSL !== "true") return undefined;
+  return {
+    rejectUnauthorized: DB_SSL_REJECT_UNAUTHORIZED !== "false",
+    ...(DB_SSL_CA ? { ca: fs.readFileSync(DB_SSL_CA, "utf8") } : {}),
+  };
+}
+
 export function getPostgresConfig() {
-  const { DB_HOST, DB_NAME, DB_USER, DB_PASS, DB_PORT, DB_SSL } = process.env;
+  const { DB_HOST, DB_NAME, DB_USER, DB_PASS, DB_PORT } = process.env;
   return {
     host: DB_HOST,
     port: DB_PORT ? parseInt(DB_PORT, 10) : 5432,
@@ -63,7 +83,7 @@ export function getPostgresConfig() {
     max: 20,
     idleTimeoutMillis: 30000,
     connectionTimeoutMillis: 5000,
-    ssl: DB_SSL === "true" ? { rejectUnauthorized: false } : undefined,
+    ssl: getPostgresSsl(),
   };
 }
 
@@ -233,14 +253,19 @@ export async function withAuthenticatedSession<T>(
   }
 
   // For Postgres, we start a transaction and set the session variable
-  return db.transaction().execute(async (tx) => {
+  const pending: Array<() => void> = [];
+  const result = await db.transaction().execute(async (tx) => {
     // Set the session variable for RLS
     await sql`SELECT set_config('app.current_user_id', ${userId}, true)`.execute(
       tx,
     );
     // Use AsyncLocalStorage to share the transaction context with getDb() calls
-    return dbStore.run(tx, () => callback(tx));
+    return dbStore.run(tx, () =>
+      afterCommitStore.run(pending, () => callback(tx)),
+    );
   });
+  for (const run of pending) run();
+  return result;
 }
 
 export async function withShareTokenSession<T>(

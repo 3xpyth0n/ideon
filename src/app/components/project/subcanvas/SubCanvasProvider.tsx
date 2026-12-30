@@ -33,8 +33,7 @@ import type { SubCanvasThumbnails } from "./thumbnailCapture";
  * - `{ type: "fitView" }` — no saved state; fit all blocks to viewport
  */
 export type PendingRestore =
-  | { type: "viewport"; viewport: ViewportState }
-  | { type: "fitView" };
+  { type: "viewport"; viewport: ViewportState } | { type: "fitView" };
 
 // ---------------------------------------------------------------------------
 // Context value type

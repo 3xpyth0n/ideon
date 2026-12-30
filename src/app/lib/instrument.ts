@@ -162,7 +162,7 @@ export async function buildDossier(
   const timeline: DossierTimelineEntry[] = collapseCanvasActivity(
     bundle.audit.map((event) => ({
       at: event.createdAt,
-      actor: event.userId ? actorByUserId.get(event.userId) ?? null : null,
+      actor: event.userId ? (actorByUserId.get(event.userId) ?? null) : null,
       action: event.action,
       summary: event.summary,
       metadata: event.metadata,

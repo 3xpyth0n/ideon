@@ -425,8 +425,7 @@ const GitBlock = (props: CanvasBlockProps) => {
 
   const renderContent = () => {
     const rawStats = (metadata?.github?.lastStats || cachedStats) as unknown as
-      | (GitStats & { stats?: GitStats })
-      | null;
+      (GitStats & { stats?: GitStats }) | null;
     const stats = rawStats?.stats || rawStats;
     const repoUrl = content;
 

@@ -426,8 +426,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth(async () => {
           // Mitigate allowDangerousEmailAccountLinking:
           // an unverified email only passes for an already linked account or a new invitee.
           const acct = account as unknown as
-            | Record<string, unknown>
-            | undefined;
+            Record<string, unknown> | undefined;
           const idTokenVal = acct
             ? typeof acct.id_token === "string"
               ? (acct.id_token as string)

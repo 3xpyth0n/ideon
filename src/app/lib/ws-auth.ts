@@ -55,6 +55,18 @@ export async function validateWebsocketRequest(
     return withAuthenticatedSession(userId, async () => {
       const db = getDb();
 
+      // getToken only decodes the cookie, so a deleted account still has a valid one
+      const account = await db
+        .selectFrom("users")
+        .select("id")
+        .where("id", "=", userId)
+        .executeTakeFirst();
+
+      if (!account) {
+        logger.warn({ userId }, "[WS Auth] Account no longer exists");
+        return null;
+      }
+
       // Check if user is owner
       const project = await db
         .selectFrom("projects")

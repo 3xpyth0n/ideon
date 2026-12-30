@@ -3183,9 +3183,8 @@ function ProjectCanvasContent({ initialProjectId }: ProjectCanvasProps) {
                               ? (JSON.parse(
                                   node.data.metadata || "{}",
                                 ) as Record<string, unknown>)
-                              : (node.data.metadata as
-                                  | Record<string, unknown>
-                                  | undefined) ?? {};
+                              : ((node.data.metadata as
+                                  Record<string, unknown> | undefined) ?? {});
                           node.data.onContentChange?.(
                             id,
                             node.data.content || "",

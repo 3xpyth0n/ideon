@@ -135,6 +135,42 @@
       "contributions": [
         "security"
       ]
+    },
+    {
+      "login": "ardaispartalioglu",
+      "name": "arda",
+      "avatar_url": "https://avatars.githubusercontent.com/u/212969196?v=4",
+      "profile": "https://github.com/ardaispartalioglu",
+      "contributions": [
+        "security"
+      ]
+    },
+    {
+      "login": "johnax0",
+      "name": "John Lee Sheppard",
+      "avatar_url": "https://avatars.githubusercontent.com/u/56986271?v=4",
+      "profile": "https://github.com/johnax0",
+      "contributions": [
+        "security"
+      ]
+    },
+    {
+      "login": "fazralbs",
+      "name": "fazralbs",
+      "avatar_url": "https://avatars.githubusercontent.com/u/364219025?v=4",
+      "profile": "https://github.com/fazralbs",
+      "contributions": [
+        "security"
+      ]
+    },
+    {
+      "login": "alialrikabi313",
+      "name": "Ali Hashim Al-Rikabi",
+      "avatar_url": "https://avatars.githubusercontent.com/u/180556501?v=4",
+      "profile": "https://github.com/alialrikabi313",
+      "contributions": [
+        "code"
+      ]
     }
   ],
   "commitConvention": "angular"

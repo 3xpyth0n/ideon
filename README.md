@@ -132,6 +132,12 @@ Thanks go to these wonderful people:
       <td align="center" valign="top" width="14.28%"><a href="https://github.com/BlueN0r"><img src="https://avatars.githubusercontent.com/u/69739898?v=4&size=100" width="100px" height="100px" alt="BlueN0r"/><br /><sub><b>BlueN0r</b></sub></a><br /><a href="#security-BlueN0r" title="Security">🛡️</a></td>
       <td align="center" valign="top" width="14.28%"><a href="https://pw.is"><img src="https://avatars.githubusercontent.com/u/1020226?v=4&size=100" width="100px" height="100px" alt="Peter"/><br /><sub><b>Peter</b></sub></a><br /><a href="#security-p-w" title="Security">🛡️</a></td>
     </tr>
+    <tr>
+      <td align="center" valign="top" width="14.28%"><a href="https://github.com/ardaispartalioglu"><img src="https://avatars.githubusercontent.com/u/212969196?v=4&size=100" width="100px" height="100px" alt="arda"/><br /><sub><b>arda</b></sub></a><br /><a href="#security-ardaispartalioglu" title="Security">🛡️</a></td>
+      <td align="center" valign="top" width="14.28%"><a href="https://github.com/johnax0"><img src="https://avatars.githubusercontent.com/u/56986271?v=4&size=100" width="100px" height="100px" alt="John Lee Sheppard"/><br /><sub><b>John Lee Sheppard</b></sub></a><br /><a href="#security-johnax0" title="Security">🛡️</a></td>
+      <td align="center" valign="top" width="14.28%"><a href="https://github.com/fazralbs"><img src="https://avatars.githubusercontent.com/u/364219025?v=4&size=100" width="100px" height="100px" alt="fazralbs"/><br /><sub><b>fazralbs</b></sub></a><br /><a href="#security-fazralbs" title="Security">🛡️</a></td>
+      <td align="center" valign="top" width="14.28%"><a href="https://github.com/alialrikabi313"><img src="https://avatars.githubusercontent.com/u/180556501?v=4&size=100" width="100px" height="100px" alt="Ali Hashim Al-Rikabi"/><br /><sub><b>Ali Hashim Al-Rikabi</b></sub></a><br /><a href="https://github.com/3xpyth0n/ideon/commits?author=alialrikabi313" title="Code">💻</a></td>
+    </tr>
   </tbody>
 </table>
 

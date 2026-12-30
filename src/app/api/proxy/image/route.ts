@@ -2,6 +2,24 @@ import { NextRequest, NextResponse } from "next/server";
 import { isSafeUrl } from "@lib/security-utils";
 import { safeFetch } from "@lib/ssrf";
 
+const IMAGE_TYPES: Record<string, string> = {
+  "image/png": "image/png",
+  "image/jpeg": "image/jpeg",
+  "image/jpg": "image/jpeg",
+  "image/gif": "image/gif",
+  "image/webp": "image/webp",
+  "image/avif": "image/avif",
+};
+
+// Browsers use the last type of a combined Content-Type, so only an exact match is safe
+function resolveImageType(contentType: string | null): string | undefined {
+  const essence = (contentType ?? "").split(";")[0].trim().toLowerCase();
+  if (contentType?.includes(",") || !Object.hasOwn(IMAGE_TYPES, essence)) {
+    return undefined;
+  }
+  return IMAGE_TYPES[essence];
+}
+
 export async function GET(req: NextRequest) {
   const url = req.nextUrl.searchParams.get("url");
 
@@ -37,10 +55,10 @@ export async function GET(req: NextRequest) {
       });
     }
 
-    const contentType = response.headers.get("content-type");
+    const contentType = resolveImageType(response.headers.get("content-type"));
 
-    // Enforce content type
-    if (!contentType || !contentType.startsWith("image/")) {
+    if (!contentType) {
+      await response.body?.cancel();
       return new NextResponse("Invalid content type", { status: 400 });
     }
 
@@ -53,7 +71,7 @@ export async function GET(req: NextRequest) {
 
     const headers = new Headers();
     headers.set("Content-Type", contentType);
-    headers.set("Cache-Control", "public, max-age=31536000, immutable");
+    headers.set("Cache-Control", "private, max-age=31536000, immutable");
 
     return new NextResponse(blob, {
       status: 200,

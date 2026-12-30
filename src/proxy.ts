@@ -81,6 +81,10 @@ export async function proxy(req: NextRequest) {
     process.env.APP_URL || `http://localhost:${process.env.APP_PORT || "3000"}`;
 
   const securityHeaders = getSecurityHeaders(nonce);
+  // Third-party content served from our origin must never act as a page
+  if (pathname === "/api/proxy/image") {
+    securityHeaders["Content-Security-Policy"] = "sandbox; default-src 'none'";
+  }
 
   const applySecurityHeaders = (res: NextResponse) => {
     Object.entries(securityHeaders).forEach(([key, value]) => {

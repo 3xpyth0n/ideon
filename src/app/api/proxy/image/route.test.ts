@@ -36,4 +36,50 @@ describe("GET /api/proxy/image", () => {
     expect(response.status).toBe(403);
     expect(safeFetch).not.toHaveBeenCalled();
   });
+
+  it.each([
+    ["image/png", "image/png"],
+    ["IMAGE/PNG; charset=binary", "image/png"],
+    ["image/jpg", "image/jpeg"],
+    ["image/webp", "image/webp"],
+  ])("serves %s as %s", async (remoteType, servedType) => {
+    safeFetch.mockResolvedValue(
+      new Response("image", { headers: { "content-type": remoteType } }),
+    );
+
+    const response = await GET(request("https://example.com/a"));
+
+    expect(response.status).toBe(200);
+    expect(response.headers.get("content-type")).toBe(servedType);
+  });
+
+  it.each([
+    "image/png, text/html",
+    "image/png, text/javascript",
+    "image/png;x=1, text/html",
+    "image/svg+xml",
+    "text/html",
+    "constructor",
+    "",
+  ])("rejects the remote type %j", async (remoteType) => {
+    safeFetch.mockResolvedValue(
+      new Response("<script></script>", {
+        headers: { "content-type": remoteType },
+      }),
+    );
+
+    const response = await GET(request("https://example.com/a"));
+
+    expect(response.status).toBe(400);
+  });
+
+  it("does not let shared caches store the response", async () => {
+    safeFetch.mockResolvedValue(
+      new Response("png", { headers: { "content-type": "image/png" } }),
+    );
+
+    const response = await GET(request("https://example.com/a.png"));
+
+    expect(response.headers.get("cache-control")).toContain("private");
+  });
 });

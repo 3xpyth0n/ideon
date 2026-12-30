@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The Ideon project follows the [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) format
 and uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.2.3] - Unreleased
+
+### Security
+
+- Fixed a cross-site scripting flaw in the image proxy: a remote server could have its response displayed as a page of the Ideon instance, so a signed-in user who opened a crafted link ran the attacker's script, which could reach the server shell when that user was an administrator. The proxy now only serves PNG, JPEG, GIF, WebP and AVIF images (GHSA-3v9x-7c9f-w6rr).
+
 ## [1.2.2] - 2026-12-13
 
 ### Security

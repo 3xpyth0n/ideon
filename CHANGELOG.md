@@ -7,6 +7,10 @@ and uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [1.2.3] - Unreleased
 
+### Fixed
+
+- Fixed uploaded files with non-Latin names overwriting each other: letters and digits of every script are now kept in stored file names. Files uploaded before this update keep their current name (#153).
+
 ### Security
 
 - Fixed a cross-site scripting flaw in the image proxy: a remote server could have its response displayed as a page of the Ideon instance, so a signed-in user who opened a crafted link ran the attacker's script, which could reach the server shell when that user was an administrator. The proxy now only serves PNG, JPEG, GIF, WebP and AVIF images (GHSA-3v9x-7c9f-w6rr).

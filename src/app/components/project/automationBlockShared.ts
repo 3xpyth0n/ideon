@@ -1,14 +1,7 @@
 export type BlockInfo = { id: string; title?: string; blockType: string };
 
 export type ConditionOp =
-  | "eq"
-  | "neq"
-  | "contains"
-  | "exists"
-  | "gt"
-  | "lt"
-  | "gte"
-  | "lte";
+  "eq" | "neq" | "contains" | "exists" | "gt" | "lt" | "gte" | "lte";
 
 export type Condition = {
   field: string;

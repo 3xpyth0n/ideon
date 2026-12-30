@@ -179,8 +179,7 @@ const ProjectCoreBlock = memo(
             ).positionAbsolute;
             const position = positionAbsolute ?? node.position;
             const style = node.style as
-              | { width?: unknown; height?: unknown }
-              | undefined;
+              { width?: unknown; height?: unknown } | undefined;
             const resolvedWidth = toPositiveNumber(
               (typeof style?.width === "number" ? style.width : undefined) ??
                 node.measured?.width ??

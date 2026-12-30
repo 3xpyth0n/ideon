@@ -24,7 +24,7 @@ export function remapMetadataBlockIds(
   >;
   if (blockType === "frame" && Array.isArray(metadata.childBlockIds)) {
     metadata.childBlockIds = metadata.childBlockIds.map((id) =>
-      typeof id === "string" ? idMap.get(id) ?? id : id,
+      typeof id === "string" ? (idMap.get(id) ?? id) : id,
     );
   }
   if (blockType === "kanban" && Array.isArray(metadata.columns)) {

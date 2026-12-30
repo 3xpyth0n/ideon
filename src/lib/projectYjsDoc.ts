@@ -22,8 +22,7 @@ export async function getProjectYjsDoc(
   }
 
   const persistence = getPersistence()?.provider as
-    | LeveldbPersistence
-    | undefined;
+    LeveldbPersistence | undefined;
   if (!persistence) return null;
 
   const persistedDoc = await persistence.getYDoc(docName);

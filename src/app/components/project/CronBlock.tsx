@@ -98,11 +98,7 @@ const CronBlock = memo(({ id, data, selected }: NodeProps<Node<BlockData>>) => {
   }, [projectId, id, enabled, isReadOnly, updateMetadata]);
 
   const automationState = meta.automationState as
-    | "processing"
-    | "success"
-    | "warning"
-    | "error"
-    | undefined;
+    "processing" | "success" | "warning" | "error" | undefined;
   const schedule = meta.schedule || "0 9 * * *";
   const action = meta.action || "set_state";
   const actionParams = (meta.actionParams as Record<string, string>) ?? {};

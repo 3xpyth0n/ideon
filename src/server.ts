@@ -522,8 +522,7 @@ function buildCleanDocFromCorrupted(corruptedDoc: Y.Doc): Y.Doc {
     const fresh = new Y.Text();
     const useFallback = () => {
       const blockEntry = srcBlocks.get(key) as
-        | { data?: { content?: string } }
-        | undefined;
+        { data?: { content?: string } } | undefined;
       const safe = clampBlockContent(
         blockEntry?.data?.content ?? "",
         MAX_BLOCK_CONTENT_LENGTH,

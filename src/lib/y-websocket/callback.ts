@@ -14,11 +14,7 @@ interface NamedDoc extends Doc {
 }
 
 type SharedType =
-  | YArray<unknown>
-  | YMap<unknown>
-  | YText
-  | YXmlFragment
-  | YXmlElement;
+  YArray<unknown> | YMap<unknown> | YText | YXmlFragment | YXmlElement;
 
 const CALLBACK_URL = process.env.CALLBACK_URL
   ? new URL(process.env.CALLBACK_URL)

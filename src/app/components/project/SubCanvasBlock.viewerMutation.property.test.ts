@@ -70,15 +70,13 @@ describe("Property 9: Viewer Mutation Rejection", () => {
                   break;
                 case "resize": {
                   const b = blocksMap.get("block-1") as
-                    | { width?: number }
-                    | undefined;
+                    { width?: number } | undefined;
                   blocksMap.set("block-1", { ...(b ?? {}), width: 400 });
                   break;
                 }
                 case "move": {
                   const b = blocksMap.get("block-2") as
-                    | { x?: number }
-                    | undefined;
+                    { x?: number } | undefined;
                   blocksMap.set("block-2", { ...(b ?? {}), x: 250 });
                   break;
                 }

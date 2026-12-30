@@ -34,7 +34,7 @@ function serializeBlock(
     content:
       typeof data.content === "string"
         ? data.content
-        : (existing?.content as string | null | undefined) ?? null,
+        : ((existing?.content as string | null | undefined) ?? null),
     data: JSON.stringify(data),
     createdAt: existing?.createdAt ?? timestamp,
     updatedAt:
@@ -61,7 +61,7 @@ function serializeLink(
     label:
       typeof data.label === "string"
         ? data.label
-        : (existing?.label as string | null | undefined) ?? null,
+        : ((existing?.label as string | null | undefined) ?? null),
     data: JSON.stringify(data),
     createdAt: existing?.createdAt ?? timestamp,
     updatedAt: existing?.updatedAt ?? timestamp,

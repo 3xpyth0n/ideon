@@ -102,8 +102,7 @@ function addReply(
   if (!threadMap) return;
 
   const messagesArray = threadMap.get("messages") as
-    | Y.Array<Y.Map<unknown>>
-    | undefined;
+    Y.Array<Y.Map<unknown>> | undefined;
   if (!messagesArray) return;
 
   const replyMap = new Y.Map<unknown>();

@@ -663,7 +663,7 @@ export const useProjectCanvasState = (
               // For text blocks in collaborative mode, keep content stale —
               // it's only used as a migration fallback. Content lives in Y.XmlFragment.
               const blockContent = yNoteDocument
-                ? (rn.data as unknown as { content?: string }).content ?? ""
+                ? ((rn.data as unknown as { content?: string }).content ?? "")
                 : resolveBlockContent(
                     yText,
                     (rn.data as unknown as { content?: string }).content,
@@ -923,7 +923,7 @@ export const useProjectCanvasState = (
             // For text blocks in collaborative mode, keep content stale —
             // it's only used as a migration fallback. Content lives in Y.XmlFragment.
             content: yNoteDocument
-              ? initialContent ?? ""
+              ? (initialContent ?? "")
               : resolveBlockContent(yText, initialContent),
           },
         } as Node<BlockData>;
@@ -1050,7 +1050,7 @@ export const useProjectCanvasState = (
           // For text blocks in collaborative mode, keep content stale —
           // it's only used as a migration fallback. Content lives in Y.XmlFragment.
           content: yNoteDocument
-            ? initialContent ?? ""
+            ? (initialContent ?? "")
             : resolveBlockContent(yText, initialContent),
         },
       } as Node<BlockData>;
@@ -1077,8 +1077,7 @@ export const useProjectCanvasState = (
   const setBlocks = useCallback(
     (
       update:
-        | Node<BlockData>[]
-        | ((nds: Node<BlockData>[]) => Node<BlockData>[]),
+        Node<BlockData>[] | ((nds: Node<BlockData>[]) => Node<BlockData>[]),
       options?: CanvasStateUpdateOptions,
     ) => {
       if (!yBlocks || !yContents) return;
@@ -1200,11 +1199,11 @@ export const useProjectCanvasState = (
         const previewActive = isPreviewModeRef.current;
         const enrichedNextBlocks = nextBlocks.map((block) => {
           const yText = previewActive
-            ? block.data?.yText ?? yContents.get(block.id)
-            : yContents.get(block.id) ?? block.data?.yText;
+            ? (block.data?.yText ?? yContents.get(block.id))
+            : (yContents.get(block.id) ?? block.data?.yText);
           const yNoteDocument = previewActive
-            ? block.data?.yNoteDocument ?? noteDocumentsMap?.get(block.id)
-            : noteDocumentsMap?.get(block.id) ?? block.data?.yNoteDocument;
+            ? (block.data?.yNoteDocument ?? noteDocumentsMap?.get(block.id))
+            : (noteDocumentsMap?.get(block.id) ?? block.data?.yNoteDocument);
           if (
             yText === block.data?.yText &&
             yNoteDocument === block.data?.yNoteDocument &&
@@ -1549,7 +1548,7 @@ export const useProjectCanvasState = (
               yAwareness: awareness ?? undefined,
               // For text blocks in collaborative mode, keep content stale
               content: yNoteDocument
-                ? rn.data?.content ?? ""
+                ? (rn.data?.content ?? "")
                 : resolveBlockContent(yText, rn.data?.content),
             },
           } as Node<BlockData>;
@@ -2589,7 +2588,7 @@ export const useProjectCanvasState = (
       const yText = yContents?.get(block.id);
       const directChildrenCount =
         block.type === "folder"
-          ? directChildrenCountByFolder.get(block.id) ?? 0
+          ? (directChildrenCountByFolder.get(block.id) ?? 0)
           : block.data?.directChildrenCount;
 
       return {

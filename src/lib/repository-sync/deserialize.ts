@@ -429,7 +429,7 @@ function createSnapshots(
     const canvasId =
       block.canvasId === "root"
         ? "root"
-        : blockIdMap.get(block.canvasId) ?? block.canvasId;
+        : (blockIdMap.get(block.canvasId) ?? block.canvasId);
     const snapshot = snapshotByCanvas.get(canvasId);
     if (!snapshot) throw new RepositorySyncFormatError("invalid_reference");
     if (
@@ -458,7 +458,7 @@ function createSnapshots(
       const canvasId =
         block.canvasId === "root"
           ? "root"
-          : blockIdMap.get(block.canvasId) ?? block.canvasId;
+          : (blockIdMap.get(block.canvasId) ?? block.canvasId);
       const payload = blockPayloads.get(block.id);
       if (!localId || !payload) {
         throw new RepositorySyncFormatError("invalid_reference");

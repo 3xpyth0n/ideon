@@ -122,11 +122,7 @@ const WebhookBlock = memo(
     }, [endpointUrl]);
 
     const automationState = meta.automationState as
-      | "processing"
-      | "success"
-      | "warning"
-      | "error"
-      | undefined;
+      "processing" | "success" | "warning" | "error" | undefined;
     const action = meta.action || "set_state";
     const actionParams = (meta.actionParams as Record<string, string>) ?? {};
     const targetBlockId = meta.targetBlockId;

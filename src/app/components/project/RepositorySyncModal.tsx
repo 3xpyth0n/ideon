@@ -212,7 +212,7 @@ export function RepositorySyncModal({
         : fieldPath === "dimensions/width" || fieldPath === "dimensions/height"
           ? "dimensions"
           : fieldPath;
-    const fieldLabel = fieldPath ? fieldMap[fieldKey] ?? fieldKey : "";
+    const fieldLabel = fieldPath ? (fieldMap[fieldKey] ?? fieldKey) : "";
     const segments = id
       ? [`${entity} ${id}`, fieldLabel]
       : [entity, fieldLabel];
